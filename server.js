@@ -16,3 +16,6 @@ http.createServer((req, res) => {
   });
   res.end(req.method === "HEAD" ? undefined : html);
 }).listen(PORT, "0.0.0.0", () => console.log("wheel-landing listening on " + PORT));
+
+// Graceful shutdown on redeploy (Railway sends SIGTERM).
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => process.exit(0));
