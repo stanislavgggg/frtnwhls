@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14020a">
+<meta name="robots" content="noindex, nofollow">
+<title>Sukite ratą ir laimėkite bonusą</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#3a0712; --bg2:#14020a; --gold:#ffcc4d; --gold-d:#c98a12; --gold-l:#ffe9a8;
+  --red:#ff2b4a; --ivory:#fff3d9; --burgundy:#4a0a18;
+  --ff-h:"Unbounded","Arial Black",Impact,system-ui,sans-serif;
+  --ff-b:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{background:var(--bg2);overflow-x:hidden}
+body{
+  min-height:100vh;min-height:100dvh;color:var(--ivory);font-family:var(--ff-b);
+  background:radial-gradient(120% 80% at 50% 38%, var(--bg1) 0%, #250410 55%, var(--bg2) 100%) fixed;
+  -webkit-tap-highlight-color:transparent;position:relative;
+}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--ivory);outline-offset:3px;border-radius:12px}
+
+/* ---------- background ---------- */
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.rays{position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;
+  background:repeating-conic-gradient(from 0deg, rgba(255,204,77,.085) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle, #000 0%, rgba(0,0,0,.55) 22%, transparent 48%);
+  mask:radial-gradient(circle, #000 0%, rgba(0,0,0,.55) 22%, transparent 48%);
+  animation:spin 60s linear infinite}
+.spot{position:absolute;left:50%;top:46%;width:150vmin;height:150vmin;transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(255,214,120,.26) 0%, rgba(255,90,90,.10) 30%, transparent 62%)}
+.vignette{position:absolute;inset:0;background:radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(0,0,0,.65) 100%)}
+#dust{position:absolute;inset:0;width:100%;height:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- layout ---------- */
+.page{position:relative;z-index:1;max-width:620px;margin:0 auto;
+  padding:max(12px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.geo{display:flex;padding:4px;border-radius:999px;background:rgba(20,2,10,.55);
+  border:1px solid rgba(255,204,77,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 14px rgba(0,0,0,.35)}
+.geo button{min-width:52px;height:44px;padding:0 12px;border-radius:999px;font-family:var(--ff-h);font-weight:700;
+  font-size:13px;letter-spacing:.08em;color:rgba(255,243,217,.72);transition:background .2s,color .2s}
+.geo button[aria-pressed="true"]{color:#3a0712;background:linear-gradient(180deg,#fff0b8,var(--gold) 55%,#e3a325);
+  box-shadow:0 2px 0 #9a6200, inset 0 1px 0 rgba(255,255,255,.7)}
+.geo button:disabled{cursor:not-allowed;opacity:.55}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(20,2,10,.55);border:1px solid rgba(255,204,77,.35);color:var(--gold)}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn .off{display:none}
+.icon-btn[aria-pressed="false"] .on{display:none}
+.icon-btn[aria-pressed="false"] .off{display:block}
+
+.badge{margin-top:16px;display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 12px;border-radius:999px;
+  background:rgba(20,2,10,.6);border:1px solid rgba(255,204,77,.3);font-weight:800;font-size:13px;letter-spacing:.02em}
+.dot{width:9px;height:9px;border-radius:50%;background:#35e46b;box-shadow:0 0 0 0 rgba(53,228,107,.7);animation:blink 1.6s ease-in-out infinite}
+.badge.used .dot{background:#8b6a6f;box-shadow:none;animation:none}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(53,228,107,.6)}50%{opacity:.45;box-shadow:0 0 0 7px rgba(53,228,107,0)}}
+.test-tag{margin-left:6px;padding:2px 7px;border-radius:6px;background:var(--red);color:#fff;font-size:10px;letter-spacing:.1em}
+
+h1{margin-top:12px;text-align:center;font-family:var(--ff-h);font-weight:900;text-transform:uppercase;
+  font-size:clamp(23px,7vw,40px);line-height:1.08;letter-spacing:-.01em;max-width:15ch;
+  background:linear-gradient(180deg,#ffffff 8%,#fff1c4 40%,var(--gold) 70%,#e8a41f 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 #14020a) drop-shadow(0 8px 18px rgba(0,0,0,.5));text-wrap:balance}
+.sub{margin-top:8px;text-align:center;font-size:clamp(14px,3.8vw,16px);font-weight:700;color:rgba(255,243,217,.82);max-width:36ch;text-wrap:balance}
+
+/* ---------- wheel ---------- */
+.stage{position:relative;width:min(94vw,500px);width:min(94vw,500px,max(280px,calc(100vh - 400px)));width:min(94vw,500px,max(280px,calc(100dvh - 410px)));margin-top:clamp(32px,8.5vw,42px);aspect-ratio:1/1}
+.wheel-glow{position:absolute;inset:-6%;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,204,77,.45) 40%, rgba(255,43,74,.22) 58%, transparent 70%);
+  filter:blur(18px);animation:glow 3s ease-in-out infinite}
+.wheel-shadow{position:absolute;left:12%;right:12%;bottom:-6%;height:12%;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(14px)}
+@keyframes glow{0%,100%{opacity:.6;transform:scale(.97)}50%{opacity:1;transform:scale(1.02)}}
+.wheel{position:absolute;inset:0}
+.wheel.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(5px)}30%,50%,70%{transform:translateX(-9px) rotate(-1deg)}40%,60%{transform:translateX(9px) rotate(1deg)}}
+.rotor{position:absolute;inset:0;will-change:transform;transform:rotate(0deg)}
+.layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.seg-text{font-family:var(--ff-h);font-weight:900;text-transform:uppercase}
+.bulb-core{fill:#7a4a18;transition:fill .08s}
+.bulb-halo{opacity:0}
+.bulb .bulb-core{animation:chasecore var(--chase,1.6s) linear infinite;animation-delay:calc(var(--chase,1.6s) * var(--d,0) * -1)}
+.bulb .bulb-halo{animation:chasehalo var(--chase,1.6s) linear infinite;animation-delay:calc(var(--chase,1.6s) * var(--d,0) * -1)}
+@keyframes chasecore{0%,18%{fill:#fffbe8}30%,100%{fill:#a8762a}}
+@keyframes chasehalo{0%,18%{opacity:1}34%,100%{opacity:.08}}
+.stage.spinning{--chase:.42s}
+#pointer{transform-box:fill-box;transform-origin:50% 22%}
+.hub{position:absolute;left:50%;top:50%;width:25%;height:25%;min-width:64px;min-height:64px;transform:translate(-50%,-50%);
+  border-radius:50%;z-index:3;display:grid;place-items:center;
+  font-family:var(--ff-h);font-weight:900;font-size:clamp(12px,3.4vw,17px);letter-spacing:.04em;color:#4a0a18;
+  background:radial-gradient(circle at 35% 28%,#fffbe6 0%,#ffe38c 22%,var(--gold) 48%,#d8951a 78%,#9a6200 100%);
+  box-shadow:0 0 0 4px #7a1022,0 0 0 7px var(--gold),0 6px 18px rgba(0,0,0,.55),inset 0 -5px 10px rgba(150,80,0,.45),inset 0 4px 8px rgba(255,255,255,.65);
+  animation:pulse 2.2s ease-in-out infinite;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.hub:active{transform:translate(-50%,-50%) scale(.95)}
+.hub:disabled{cursor:default;animation:none}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+
+/* ---------- buttons ---------- */
+.cta-wrap{width:100%;max-width:440px;margin-top:34px;display:flex;flex-direction:column;align-items:center}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;
+  padding:14px 22px;border-radius:18px;text-decoration:none;text-align:center;
+  font-family:var(--ff-h);font-weight:900;font-size:clamp(16px,4.6vw,20px);letter-spacing:.05em;text-transform:uppercase;color:#4a0a18;
+  background:linear-gradient(180deg,#fff4c6 0%,#ffe07a 22%,var(--gold) 52%,#eea825 100%);
+  box-shadow:0 7px 0 #9a5d06,0 12px 26px rgba(0,0,0,.45),0 0 34px rgba(255,204,77,.35),inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(170,95,0,.35);
+  transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .2s}
+.btn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%{left:-60%}55%,100%{left:130%}}
+.btn:active:not(:disabled){transform:translateY(6px);box-shadow:0 1px 0 #9a5d06,0 4px 12px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.8)}
+.btn:disabled{cursor:not-allowed;filter:grayscale(.75) brightness(.6)}
+.btn:disabled::after{display:none}
+.btn-ghost{background:rgba(255,243,217,.08);color:var(--ivory);box-shadow:inset 0 0 0 2px rgba(255,204,77,.55)}
+.btn-ghost::after{display:none}
+.countdown{margin-top:14px;font-weight:800;font-size:15px;color:rgba(255,243,217,.85);text-align:center}
+.countdown b{font-family:var(--ff-h);font-weight:900;color:var(--gold);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+.legal{margin-top:auto;padding-top:28px;text-align:center;font-size:11.5px;line-height:1.45;color:rgba(255,243,217,.55);max-width:42ch}
+.legal .age{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:6px;border-radius:50%;border:1.5px solid rgba(255,243,217,.55);font-weight:800;font-size:10px;vertical-align:middle}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:56px 16px 24px;
+  background:rgba(12,1,6,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .25s ease-out}
+.card{position:relative;width:100%;max-width:400px;padding:62px 22px 24px;border-radius:26px;text-align:center;
+  background:radial-gradient(120% 70% at 50% 0%,#6d0f22 0%,#3a0712 55%,#1e030c 100%);
+  border:2px solid rgba(255,204,77,.65);
+  box-shadow:0 0 0 6px rgba(255,204,77,.12),0 24px 60px rgba(0,0,0,.6),0 0 60px rgba(255,204,77,.22),inset 0 1px 0 rgba(255,255,255,.15);
+  animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(30px)}}
+.medal{position:absolute;left:50%;top:0;width:92px;height:92px;transform:translate(-50%,-52%);border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 28%,#fffbe6,#ffe38c 25%,var(--gold) 50%,#c98a12 85%);
+  box-shadow:0 0 0 5px #3a0712,0 0 0 8px var(--gold),0 10px 30px rgba(0,0,0,.5),0 0 40px rgba(255,204,77,.6)}
+.medal svg{width:50px;height:50px}
+.medal.sad{background:radial-gradient(circle at 35% 28%,#fff3d9,#d9c4a0 40%,#8d7656 100%);box-shadow:0 0 0 5px #3a0712,0 0 0 8px #b99a6a,0 10px 30px rgba(0,0,0,.5)}
+.close{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:rgba(255,243,217,.7)}
+.close svg{width:20px;height:20px}
+.m-kicker{font-family:var(--ff-h);font-weight:900;font-size:clamp(22px,6.4vw,28px);text-transform:uppercase;
+  background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.m-label{margin-top:8px;font-weight:700;color:rgba(255,243,217,.75);font-size:15px}
+.m-title{margin-top:6px;font-family:var(--ff-h);font-weight:900;font-size:clamp(21px,6vw,27px);line-height:1.18;color:var(--ivory);
+  text-shadow:0 0 24px rgba(255,204,77,.45);overflow-wrap:anywhere}
+.code{margin:20px 0 4px;display:flex;align-items:center;gap:8px;padding:10px 8px 10px 14px;border-radius:16px;
+  border:2px dashed rgba(255,204,77,.75);background:rgba(20,2,10,.5);text-align:left}
+.code-txt{flex:1;min-width:0}
+.code small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,243,217,.6)}
+.code strong{display:block;font-family:var(--ff-h);font-weight:900;font-size:clamp(14px,4.3vw,20px);letter-spacing:.03em;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.copy{flex:none;min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;
+  font-weight:800;font-size:14px;color:#3a0712;background:linear-gradient(180deg,#fff3c9,var(--gold));box-shadow:0 3px 0 #9a5d06}
+.copy:active{transform:translateY(2px);box-shadow:0 1px 0 #9a5d06}
+.copy svg{width:16px;height:16px}
+.copy.done{background:linear-gradient(180deg,#bff5cf,#35e46b);box-shadow:0 3px 0 #188a3c}
+.card .btn{margin-top:20px}
+.m-text{margin-top:12px;font-size:16px;line-height:1.5;font-weight:700;color:rgba(255,243,217,.85)}
+
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+
+@media (min-width:700px){
+  .page{padding-top:18px}
+  .stage{margin-top:42px}
+  .cta-wrap{margin-top:30px}
+}
+@media (max-height:700px) and (max-width:480px){
+  .stage{width:min(80vw,500px);margin-top:30px}
+  .cta-wrap{margin-top:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rays{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="spot"></div>
+  <div class="rays"></div>
+  <canvas id="dust"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<main class="page">
+  <header class="top">
+    <nav class="geo" id="geo" aria-label="LT / LV / ES">
+      <button type="button" data-geo="lt" aria-pressed="true">LT</button>
+      <button type="button" data-geo="lv" aria-pressed="false">LV</button>
+      <button type="button" data-geo="es" aria-pressed="false">ES</button>
+    </nav>
+    <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Sound">
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+    </button>
+  </header>
+
+  <div class="badge" id="badge"><span class="dot"></span><span id="tBadge"></span></div>
+  <h1 id="tTitle"></h1>
+  <p class="sub" id="tSub"></p>
+
+  <div class="stage" id="stage">
+    <div class="wheel-shadow"></div>
+    <div class="wheel-glow"></div>
+    <div class="wheel" id="wheel">
+      <div class="rotor" id="rotor">
+        <svg class="layer" id="rotorSvg" viewBox="-250 -250 500 500" aria-hidden="true"></svg>
+      </div>
+      <svg class="layer" id="frameSvg" viewBox="-250 -250 500 500" aria-hidden="true"></svg>
+    </div>
+    <button type="button" class="hub" id="hubBtn"></button>
+  </div>
+
+  <div class="cta-wrap">
+    <button type="button" class="btn" id="spinBtn"></button>
+    <a class="btn" id="claimBtn" hidden rel="nofollow noopener"></a>
+    <p class="countdown" id="countdown" hidden><span id="tTimer"></span> <b id="timer">00:00:00</b></p>
+  </div>
+
+  <p class="legal"><span class="age">18+</span><span id="tLegal"></span></p>
+</main>
+
+<div class="modal" id="winModal" hidden role="dialog" aria-modal="true" aria-labelledby="wKicker">
+  <div class="card">
+    <div class="medal"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z" fill="#ff2b4a" stroke="#7a1022" stroke-width="1" stroke-linejoin="round"/></svg></div>
+    <button type="button" class="close" data-close aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="m-kicker" id="wKicker"></div>
+    <div class="m-label" id="wLabel"></div>
+    <div class="m-title" id="wTitle"></div>
+    <div class="code" id="wCodeBox">
+      <div class="code-txt"><small id="wCodeLabel"></small><strong id="wCode"></strong></div>
+      <button type="button" class="copy" id="copyBtn"><svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><svg class="ic-ok" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span id="copyTxt"></span></button>
+    </div>
+    <a class="btn" id="wClaim" rel="nofollow noopener"></a>
+  </div>
+</div>
+
+<div class="modal" id="loseModal" hidden role="dialog" aria-modal="true" aria-labelledby="lTitle">
+  <div class="card">
+    <div class="medal sad"><svg viewBox="0 0 24 24" fill="none" stroke="#4a0a18" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2" fill="#fff3d9" stroke="#4a0a18"/><circle cx="9" cy="10" r="1.1" fill="#4a0a18" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="#4a0a18" stroke="none"/><path d="M8.3 16.4c2.1-2.2 5.3-2.2 7.4 0"/></svg></div>
+    <button type="button" class="close" data-close aria-label="×"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="m-kicker" id="lTitle"></div>
+    <p class="m-text" id="lText"></p>
+    <button type="button" class="btn" id="lOk" data-close></button>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* =====================================================================
+   CONFIG — edit offers, codes, weights and links here. No logic changes needed.
+   Segment order = clockwise from the pointer: bonus 1, empty, bonus 2, bonus 3, empty, bonus 4.
+   Empty segment: url null. code null = promo-code block hidden.
+   ===================================================================== */
+var CONFIG = {
+  defaultGeo: "lt",
+  spinDurationMs: 6000,
+  fullTurns: 7,
+  passParams: false,          // true = append landing ?query (e.g. ?sub=lucky_guru) to offer URLs. Check with each partner first.
+  storagePrefix: "wof_v1_",
+  geos: {
+    lt: {
+      lang: "lt",
+      segments: [
+        { label: "4000€ + 150 FS",     title: "IKI 4000€ + 150 NEMOKAMŲ SUKIMŲ",   code: "CASINO",  weight: 20, url: "https://on.spinhub100.com/promoRedirect?key=ej0xMzUyNTU2NCZsPTEzNTI1MDA3JnA9NjU5Mw%3D%3D" },
+        { label: "Nepasisekė",         title: null, code: null, weight: 10, url: null },
+        { label: "Be peržaidimo",      title: "PREMIJA BE PERŽAIDIMO REIKALAVIMO", code: null,      weight: 20, url: "http://record.wizardaffiliates.com/_BEEtY8TaSwPBkgpoV0de5mNd7ZgqdRLk/29/" },
+        { label: "300€ + 100 FS",      title: "IKI 300€ + 100 NEMOKAMŲ SUKIMŲ",    code: "SWEET",   weight: 20, url: "https://record.wolfyaffiliates.com/_Sgq1QREFX3CU9J4xpxpxGmNd7ZgqdRLk/18/" },
+        { label: "Nepasisekė",         title: null, code: null, weight: 10, url: null },
+        { label: "100 FS be depozito", title: "100 NEMOKAMŲ SUKIMŲ BE DEPOZITO",   code: "GURU100", weight: 20, url: "https://casinoguru.lt/tgmrk/iris.casino/" }
+      ],
+      t: {
+        pageTitle: "Sukite ratą ir laimėkite bonusą",
+        badge: "1 nemokamas sukimas šiandien",
+        title: "Sukite ratą ir laimėkite bonusą",
+        sub: "Vienas sukimas per dieną. Kas iškris — tas jūsų.",
+        spin: "SUKTI RATĄ", hub: "SUKTI",
+        winKicker: "Sveikiname!", winLabel: "Jūs laimėjote",
+        promo: "Promo kodas", copy: "Kopijuoti", claim: "Atsiimti bonusą",
+        loseTitle: "Šį kartą nepasisekė", loseText: "Kitą kartą tikrai pasiseks! Grįžkite rytoj.", ok: "Gerai",
+        waiting: "Jūsų bonusas laukia", timer: "Kitas sukimas po",
+        legal: "Tik 18+. Lošimai gali sukelti priklausomybę. Žaiskite atsakingai.",
+        sound: "Garsas", close: "Uždaryti"
+      }
+    },
+    lv: {
+      lang: "lv",
+      segments: [
+        { label: "100 FS bez iemaksas", title: "100 BEZMAKSAS GRIEZIENI BEZ IEMAKSAS",  code: "GURU100", weight: 20, url: "https://irisroute64.com/cde8bbf1d" },
+        { label: "Nepaveicās",          title: null, code: null, weight: 10, url: null },
+        { label: "1000€ + 350 FS",      title: "LĪDZ 1 000 € + 350 BEZMAKSAS GRIEZIENI", code: null, weight: 20, url: "https://clb.kngpulse.com/?mid=246969_2266417" },
+        { label: "4000€ + 100 FS",      title: "LĪDZ 4 000 € + 100 BEZMAKSAS GRIEZIENI", code: null, weight: 20, url: "https://kazinoguru.lv/telegram/lussurio" },
+        { label: "Nepaveicās",          title: null, code: null, weight: 10, url: null },
+        { label: "500€ + 100 FS",       title: "LĪDZ 500 € + 100 BEZMAKSAS GRIEZIENI",  code: null, weight: 20, url: "https://record.joinaff.com/_92b-kwHV8w1Pt_LV3gWenWNd7ZgqdRLk/372/?pg=5" }
+      ],
+      t: {
+        pageTitle: "Grieziet ratu un laimējiet bonusu",
+        badge: "1 bezmaksas griediens šodien",
+        title: "Grieziet ratu un laimējiet bonusu",
+        sub: "Viens griediens dienā. Kas izkritīs — tas jūsu.",
+        spin: "GRIEZT RATU", hub: "GRIEZT",
+        winKicker: "Apsveicam!", winLabel: "Jūs laimējāt",
+        promo: "Promo kods", copy: "Kopēt", claim: "Saņemt bonusu",
+        loseTitle: "Šoreiz neveicās", loseText: "Nākamreiz noteikti paveiksies! Atgriezieties rīt.", ok: "Labi",
+        waiting: "Jūsu bonuss gaida", timer: "Nākamais griediens pēc",
+        legal: "Tikai 18+. Azartspēles var izraisīt atkarību. Spēlējiet atbildīgi.",
+        sound: "Skaņa", close: "Aizvērt"
+      }
+    },
+    es: {
+      lang: "es",
+      segments: [
+        { label: "250 giros gratis",  title: "250 GIROS GRATIS",                code: "SPINFINITY250", weight: 20, url: "https://velzom.com/3lfU?s1=TG_ES_suerteguru&p=%2Fregistration%2F" },
+        { label: "Sin suerte",        title: null, code: null, weight: 10, url: null },
+        { label: "50 giros + 500€",   title: "50 GIROS GRATIS + HASTA 500 €",   code: null, weight: 20, url: "https://mejorescasinos.guru/tgmrk/kingmaker/" },
+        { label: "2500€ + 100 giros", title: "HASTA 2500 € + 100 GIROS GRATIS", code: null, weight: 20, url: "https://record.spinaffs.com/_kdwiDL1GYegdHrf4TDP9mWNd7ZgqdRLk/10/?pg=1" },
+        { label: "Sin suerte",        title: null, code: null, weight: 10, url: null },
+        { label: "500€ + 100 giros",  title: "HASTA 500€ + 100 GIROS GRATIS",   code: null, weight: 20, url: "https://mejorescasinos.guru/tgmrk/spinplatinum/" }
+      ],
+      t: {
+        pageTitle: "Gira la ruleta y gana un bono",
+        badge: "1 giro gratis hoy",
+        title: "Gira la ruleta y gana un bono",
+        sub: "Un giro al día. Lo que salga es tuyo.",
+        spin: "GIRAR LA RULETA", hub: "GIRAR",
+        winKicker: "¡Enhorabuena!", winLabel: "Has ganado",
+        promo: "Código promo", copy: "Copiar", claim: "Conseguir bono",
+        loseTitle: "Esta vez no hubo suerte", loseText: "¡La próxima vez seguro que sí! Vuelve mañana.", ok: "Vale",
+        waiting: "Tu bono te espera", timer: "Próximo giro en",
+        legal: "Solo +18. El juego puede crear adicción. Juega con responsabilidad.",
+        sound: "Sonido", close: "Cerrar"
+      }
+    }
+  },
+  /* visual style per bonus slot (in order of bonuses): red, ivory, red, gold */
+  bonusStyles: ["red", "ivory", "red", "gold"]
+};
+/* ===================================================================== */
+
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var reduced = false;
+  try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  /* ---------- safe storage ---------- */
+  var store = (function () {
+    try { var k = "__wof_t"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; } catch (e) { return null; }
+  })();
+  function sGet(k) { try { return store ? store.getItem(k) : null; } catch (e) { return null; } }
+  function sSet(k, v) { try { if (store) store.setItem(k, v); } catch (e) {} }
+
+  /* ---------- routing ---------- */
+  function pathGeo() {
+    var m = (location.pathname || "").match(/\/(lt|lv|es)(?:\/(?:index\.html?)?)?$/i);
+    return m ? m[1].toLowerCase() : null;
+  }
+  function hashInfo() {
+    var h = (location.hash || "").replace(/^#/, "").toLowerCase();
+    var m = h.match(/^(lt|lv|es)?(-?test)?$/);
+    return { geo: m && m[1] ? m[1] : null, test: /(^|-)test$/.test(h) };
+  }
+  function resolve() {
+    var hi = hashInfo();
+    var g = pathGeo() || hi.geo || CONFIG.defaultGeo;
+    if (!CONFIG.geos[g]) g = CONFIG.defaultGeo;
+    return { geo: g, test: hi.test };
+  }
+
+  /* ---------- state ---------- */
+  var S = { geo: null, test: false, spinning: false, rotation: 0, used: null, timerId: 0 };
+  function G() { return CONFIG.geos[S.geo]; }
+  function T() { return G().t; }
+  function todayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function readUsed() {
+    if (S.test) return null;
+    var raw = sGet(CONFIG.storagePrefix + S.geo); if (!raw) return null;
+    try { var o = JSON.parse(raw); if (o && o.date === todayKey() && typeof o.idx === "number" && G().segments[o.idx]) return o; } catch (e) {}
+    return null;
+  }
+  function writeUsed(idx) { if (!S.test) sSet(CONFIG.storagePrefix + S.geo, JSON.stringify({ date: todayKey(), idx: idx })); }
+
+  /* ---------- offer URL ---------- */
+  function offerUrl(seg) {
+    if (!seg || !seg.url) return "#";
+    var u = seg.url;
+    if (CONFIG.passParams && location.search && location.search.length > 1) {
+      u += (u.indexOf("?") >= 0 ? "&" : "?") + location.search.slice(1);
+    }
+    return u;
+  }
+  function isWin(seg) { return !!(seg && seg.url); }
+
+  /* ---------- wheel drawing ---------- */
+  var R_OUT = 246, R_RIM_IN = 214, R_SEG = 212, BULBS = 28, TX = 141;
+  function el(name, attrs, parent) {
+    var n = document.createElementNS(SVGNS, name);
+    for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function pt(r, deg) { var a = deg * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; }
+  function arcPath(r, a0, a1) {
+    var p0 = pt(r, a0), p1 = pt(r, a1);
+    return "M0 0L" + p0[0].toFixed(2) + " " + p0[1].toFixed(2) + "A" + r + " " + r + " 0 0 1 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2) + "Z";
+  }
+  var PALETTE = {
+    red:   { g: ["#ff5a6e", "#ff2b4a", "#b30f2c"], text: "#fff3d9", stroke: "rgba(80,0,10,.35)" },
+    ivory: { g: ["#ffffff", "#fff3d9", "#e9d3a6"], text: "#7a1022", stroke: "rgba(255,255,255,.6)" },
+    gold:  { g: ["#fff0b0", "#ffcc4d", "#d8901a"], text: "#4a0a18", stroke: "rgba(255,255,255,.5)" },
+    empty: { g: ["#6a0f22", "#4a0a18", "#22030c"], text: "#ffcc4d", stroke: "rgba(0,0,0,.3)" }
+  };
+  function splitLabel(s) {
+    s = String(s);
+    if (s.length <= 9 || s.indexOf(" ") < 0) return [s];
+    var mid = s.length / 2, best = -1, bd = 1e9;
+    for (var i = 0; i < s.length; i++) if (s[i] === " ") { var d = Math.abs(i - mid); if (d < bd) { bd = d; best = i; } }
+    return [s.slice(0, best), s.slice(best + 1)];
+  }
+  function drawRotor() {
+    var svg = $("rotorSvg"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var segs = G().segments, n = segs.length, step = 360 / n;
+    var defs = el("defs", {}, svg);
+    var types = [], b = 0;
+    segs.forEach(function (s) { types.push(isWin(s) ? (CONFIG.bonusStyles[b++ % CONFIG.bonusStyles.length]) : "empty"); });
+    Object.keys(PALETTE).forEach(function (k) {
+      var rg = el("radialGradient", { id: "sg-" + k, cx: "0", cy: "0", r: String(R_SEG), gradientUnits: "userSpaceOnUse" }, defs);
+      el("stop", { offset: "0.18", "stop-color": PALETTE[k].g[2] }, rg);
+      el("stop", { offset: "0.62", "stop-color": PALETTE[k].g[1] }, rg);
+      el("stop", { offset: "0.9", "stop-color": PALETTE[k].g[0] }, rg);
+      el("stop", { offset: "1", "stop-color": PALETTE[k].g[1] }, rg);
+    });
+    el("circle", { r: R_SEG + 2, fill: "#2a0410" }, svg);
+    var labels = [];
+    segs.forEach(function (s, i) {
+      var c = i * step, a0 = c - step / 2, a1 = c + step / 2, p = PALETTE[types[i]];
+      el("path", { d: arcPath(R_SEG, a0, a1), fill: "url(#sg-" + types[i] + ")", stroke: p.stroke, "stroke-width": "1" }, svg);
+      // inner bevel highlight
+      el("path", { d: arcPath(R_SEG - 6, a0 + 1.2, a1 - 1.2), fill: "none", stroke: "rgba(255,255,255,.14)", "stroke-width": "2" }, svg);
+      var flip = c > 180 && c < 360;
+      var g = el("g", { transform: "rotate(" + (flip ? c + 90 : c - 90) + ")" }, svg);
+      var lines = splitLabel(s.label);
+      var tx = el("text", { "class": "seg-text", "text-anchor": "middle", "dominant-baseline": "central", fill: p.text,
+        x: String(flip ? -TX : TX), y: "0" }, g);
+      if (types[i] !== "empty") tx.setAttribute("style", "paint-order:stroke;stroke:" + (types[i] === "red" ? "rgba(90,0,15,.35)" : "rgba(255,255,255,.35)") + ";stroke-width:1.5px");
+      lines.forEach(function (ln, j) {
+        var ts = el("tspan", { x: String(flip ? -TX : TX), dy: j === 0 ? String(lines.length > 1 ? "-0.56em" : "0") : "1.12em" }, tx);
+        ts.textContent = ln;
+      });
+      labels.push(tx);
+    });
+    // dividers
+    segs.forEach(function (s, i) {
+      var a = i * step - step / 2, p = pt(R_SEG, a), q = pt(56, a);
+      el("line", { x1: q[0], y1: q[1], x2: p[0], y2: p[1], stroke: "#7a4a08", "stroke-width": "7", "stroke-linecap": "round" }, svg);
+      el("line", { x1: q[0], y1: q[1], x2: p[0], y2: p[1], stroke: "url(#gold-lin)", "stroke-width": "4", "stroke-linecap": "round" }, svg);
+      var d = pt(R_SEG - 8, a); el("circle", { cx: d[0], cy: d[1], r: 4.5, fill: "#ffe9a8", stroke: "#9a6200", "stroke-width": "1.5" }, svg);
+    });
+    var gl = el("linearGradient", { id: "gold-lin", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
+    el("stop", { offset: "0", "stop-color": "#fff3c0" }, gl); el("stop", { offset: ".5", "stop-color": "#ffcc4d" }, gl); el("stop", { offset: "1", "stop-color": "#c98a12" }, gl);
+    // inner hub ring (rotates with wheel)
+    el("circle", { r: 60, fill: "#2a0410", stroke: "url(#gold-lin)", "stroke-width": "6" }, svg);
+    fitLabels(labels);
+  }
+  function fitLabels(labels) {
+    var maxLen = 108, base = 21;
+    labels.forEach(function (tx) {
+      tx.setAttribute("font-size", base);
+      var w = 0;
+      try { w = tx.getComputedTextLength(); } catch (e) {}
+      // getComputedTextLength on multi-tspan returns total; measure per tspan
+      try { var spans = tx.querySelectorAll("tspan"); var m = 0; for (var i = 0; i < spans.length; i++) m = Math.max(m, spans[i].getComputedTextLength()); if (m) w = m; } catch (e) {}
+      var fs = w > maxLen ? Math.max(11, base * maxLen / w) : base;
+      tx.setAttribute("font-size", fs.toFixed(1));
+    });
+  }
+  var bulbEls = [];
+  function drawFrame() {
+    var svg = $("frameSvg"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var defs = el("defs", {}, svg);
+    var rim = el("linearGradient", { id: "rim", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
+    [["0", "#fff6cf"], [".18", "#ffcc4d"], [".38", "#a8680a"], [".55", "#ffe08a"], [".72", "#c98a12"], [".88", "#fff0b0"], ["1", "#8a5200"]]
+      .forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1] }, rim); });
+    var halo = el("radialGradient", { id: "halo" }, defs);
+    el("stop", { offset: "0", "stop-color": "#fffbe0", "stop-opacity": "1" }, halo);
+    el("stop", { offset: ".35", "stop-color": "#ffd76a", "stop-opacity": ".85" }, halo);
+    el("stop", { offset: "1", "stop-color": "#ff9a2a", "stop-opacity": "0" }, halo);
+    var gloss = el("linearGradient", { id: "gloss", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+    el("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": ".38" }, gloss);
+    el("stop", { offset: ".55", "stop-color": "#fff", "stop-opacity": ".04" }, gloss);
+    el("stop", { offset: "1", "stop-color": "#fff", "stop-opacity": "0" }, gloss);
+    var ptrG = el("linearGradient", { id: "ptr", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
+    el("stop", { offset: "0", "stop-color": "#ff6a7d" }, ptrG); el("stop", { offset: ".5", "stop-color": "#ff2b4a" }, ptrG); el("stop", { offset: "1", "stop-color": "#9c0b25" }, ptrG);
+    var inner = el("radialGradient", { id: "innershadow", gradientUnits: "userSpaceOnUse", cx: "0", cy: "0", r: String(R_SEG) }, defs);
+    el("stop", { offset: ".82", "stop-color": "#000", "stop-opacity": "0" }, inner);
+    el("stop", { offset: "1", "stop-color": "#000", "stop-opacity": ".45" }, inner);
+    var clip = el("clipPath", { id: "segclip" }, defs); el("circle", { r: R_SEG }, clip);
+
+    // inner shadow & gloss on segments (static light)
+    el("circle", { r: R_SEG, fill: "url(#innershadow)" }, svg);
+    el("ellipse", { cx: "-20", cy: "-95", rx: "190", ry: "125", fill: "url(#gloss)", "clip-path": "url(#segclip)" }, svg);
+    // metal rim
+    var ringPath = "M0 " + -R_OUT + "A" + R_OUT + " " + R_OUT + " 0 1 1 0 " + R_OUT + "A" + R_OUT + " " + R_OUT + " 0 1 1 0 " + -R_OUT + "Z" +
+      "M0 " + -R_RIM_IN + "A" + R_RIM_IN + " " + R_RIM_IN + " 0 1 0 0 " + R_RIM_IN + "A" + R_RIM_IN + " " + R_RIM_IN + " 0 1 0 0 " + -R_RIM_IN + "Z";
+    el("path", { d: ringPath, fill: "url(#rim)", "fill-rule": "evenodd" }, svg);
+    el("circle", { r: R_OUT - 1, fill: "none", stroke: "#5a3200", "stroke-width": "2" }, svg);
+    el("circle", { r: R_RIM_IN + 1, fill: "none", stroke: "#5a3200", "stroke-width": "3" }, svg);
+    el("circle", { r: R_OUT - 16, fill: "none", stroke: "#7a1022", "stroke-width": "15", opacity: ".9" }, svg);
+    el("circle", { r: R_OUT - 8.5, fill: "none", stroke: "rgba(255,255,255,.35)", "stroke-width": "1" }, svg);
+    // bulbs
+    bulbEls = [];
+    for (var i = 0; i < BULBS; i++) {
+      var p = pt(R_OUT - 16, i * 360 / BULBS);
+      var g = el("g", { "class": "bulb", style: "--d:" + (((BULBS - i) * 3 % BULBS) / BULBS).toFixed(4) }, svg);
+      el("circle", { "class": "bulb-halo", cx: p[0].toFixed(2), cy: p[1].toFixed(2), r: "12", fill: "url(#halo)" }, g);
+      el("circle", { "class": "bulb-core", cx: p[0].toFixed(2), cy: p[1].toFixed(2), r: "5", stroke: "#5a3200", "stroke-width": "1.4" }, g);
+      bulbEls.push(g);
+    }
+    // pointer (drop pointing down into the wheel)
+    var pg = el("g", { id: "pointer" }, svg);
+    el("path", { d: "M0 -196 C -9 -214 -30 -232 -30 -254 A 30 30 0 0 1 30 -254 C 30 -232 9 -214 0 -196 Z", fill: "rgba(0,0,0,.35)", transform: "translate(3 5)" }, pg);
+    el("path", { d: "M0 -196 C -9 -214 -30 -232 -30 -254 A 30 30 0 0 1 30 -254 C 30 -232 9 -214 0 -196 Z", fill: "url(#ptr)", stroke: "url(#rim)", "stroke-width": "5", "stroke-linejoin": "round" }, pg);
+    el("path", { d: "M-18 -262 A 20 20 0 0 1 8 -276", fill: "none", stroke: "rgba(255,255,255,.55)", "stroke-width": "4", "stroke-linecap": "round" }, pg);
+    el("circle", { cx: "0", cy: "-252", r: "9.5", fill: "url(#rim)", stroke: "#7a4a08", "stroke-width": "1.5" }, pg);
+    el("circle", { cx: "-2.5", cy: "-255", r: "3", fill: "rgba(255,255,255,.8)" }, pg);
+  }
+
+  /* ---------- sound (Web Audio, no files) ---------- */
+  var AC = null, soundOn = sGet("wof_sound") !== "0", lastTick = 0;
+  function audio() {
+    if (!soundOn) return null;
+    try {
+      if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+      if (AC.state === "suspended") AC.resume();
+    } catch (e) { return null; }
+    return AC;
+  }
+  function tone(freq, start, dur, type, vol, ac) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "triangle"; o.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(ac.destination); o.start(start); o.stop(start + dur + 0.05);
+    return o;
+  }
+  function sndTick() {
+    var ac = audio(); if (!ac) return;
+    var now = ac.currentTime; if (now - lastTick < 0.035) return; lastTick = now;
+    try { tone(2100, now, 0.035, "square", 0.05, ac); tone(900, now, 0.03, "triangle", 0.06, ac); } catch (e) {}
+  }
+  function sndWin() {
+    var ac = audio(); if (!ac) return;
+    try {
+      var t = ac.currentTime + 0.02, notes = [523.25, 659.25, 783.99, 1046.5], d = [0.14, 0.14, 0.14, 0.6];
+      for (var i = 0; i < 4; i++) {
+        tone(notes[i], t, d[i] + 0.1, "triangle", 0.22, ac);
+        tone(notes[i] * 2, t, d[i], "square", 0.035, ac);
+        t += i < 3 ? 0.15 : 0;
+      }
+      tone(1318.5, t, 0.6, "sine", 0.08, ac);
+    } catch (e) {}
+  }
+  function sndLose() {
+    var ac = audio(); if (!ac) return;
+    try {
+      var t = ac.currentTime + 0.02, notes = [392, 349.23, 293.66], d = [0.22, 0.22, 0.6];
+      for (var i = 0; i < 3; i++) { tone(notes[i], t, d[i], "sawtooth", 0.07, ac); tone(notes[i] / 2, t, d[i], "triangle", 0.12, ac); t += 0.24; }
+    } catch (e) {}
+  }
+  function renderSound() { var b = $("soundBtn"); b.setAttribute("aria-pressed", soundOn ? "true" : "false"); }
+
+  /* ---------- texts ---------- */
+  function setText(id, v) { var n = $(id); if (n) n.textContent = v == null ? "" : String(v); }
+  function renderTexts() {
+    var t = T();
+    document.documentElement.lang = G().lang;
+    document.title = t.pageTitle;
+    setText("tBadge", t.badge); setText("tTitle", t.title); setText("tSub", t.sub);
+    setText("spinBtn", t.spin); setText("hubBtn", t.hub); setText("tLegal", t.legal); setText("tTimer", t.timer);
+    setText("wKicker", t.winKicker); setText("wLabel", t.winLabel); setText("wCodeLabel", t.promo); setText("copyTxt", t.copy);
+    setText("wClaim", t.claim); setText("lTitle", t.loseTitle); setText("lText", t.loseText); setText("lOk", t.ok);
+    $("soundBtn").setAttribute("aria-label", t.sound);
+    Array.prototype.forEach.call(document.querySelectorAll(".close"), function (c) { c.setAttribute("aria-label", t.close); });
+    var badge = $("badge"), tag = badge.querySelector(".test-tag");
+    if (S.test && !tag) { tag = document.createElement("span"); tag.className = "test-tag"; tag.textContent = "TEST"; badge.appendChild(tag); }
+    if (!S.test && tag) badge.removeChild(tag);
+    Array.prototype.forEach.call(document.querySelectorAll("#geo button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-geo") === S.geo ? "true" : "false");
+    });
+  }
+
+  /* ---------- rotation helpers ---------- */
+  function step() { return 360 / G().segments.length; }
+  function setRot(deg) { S.rotation = deg; $("rotor").style.transform = "rotate(" + deg.toFixed(3) + "deg)"; }
+  function segUnderPointer(rot) {
+    var st = step(), p = ((-rot % 360) + 360) % 360;
+    return Math.floor(((p + st / 2) % 360) / st);
+  }
+  function restFor(idx, offset) { return -(idx * step() + (offset || 0)); }
+
+  /* ---------- UI state ---------- */
+  function renderState() {
+    clearInterval(S.timerId); S.timerId = 0;
+    var spinBtn = $("spinBtn"), claim = $("claimBtn"), cd = $("countdown"), hub = $("hubBtn");
+    var u = S.used, segs = G().segments;
+    $("badge").classList.toggle("used", !!u);
+    claim.hidden = true; cd.hidden = true; spinBtn.hidden = false;
+    spinBtn.disabled = S.spinning; hub.disabled = S.spinning;
+    if (u) {
+      var seg = segs[u.idx];
+      hub.disabled = true;
+      if (isWin(seg)) {
+        spinBtn.hidden = true; claim.hidden = false;
+        claim.textContent = T().waiting; claim.href = offerUrl(seg);
+      } else {
+        spinBtn.disabled = true; cd.hidden = false; tickTimer();
+        S.timerId = setInterval(tickTimer, 1000);
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#geo button"), function (b) { b.disabled = S.spinning; });
+  }
+  function tickTimer() {
+    var now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+    var s = Math.max(0, Math.floor((mid - now) / 1000));
+    if (s <= 0 || (S.used && S.used.date !== todayKey(now))) { S.used = null; renderState(); return; }
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    $("timer").textContent = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x;
+  }
+
+  /* ---------- weighted pick (crypto RNG when available) ---------- */
+  function rand() {
+    try { var a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); }
+  }
+  function pick() {
+    var segs = G().segments, total = 0, i;
+    for (i = 0; i < segs.length; i++) total += Math.max(0, +segs[i].weight || 0);
+    var r = rand() * total;
+    for (i = 0; i < segs.length; i++) { r -= Math.max(0, +segs[i].weight || 0); if (r < 0) return i; }
+    return segs.length - 1;
+  }
+
+  /* ---------- spin ---------- */
+  function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+  function kickPointer() {
+    var p = $("pointer"); if (!p || reduced || !p.animate) return;
+    try { p.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-16deg)" }, { transform: "rotate(0deg)" }], { duration: 120, easing: "ease-out" }); } catch (e) {}
+  }
+  function spin() {
+    if (S.spinning || S.used) return;
+    audio(); // unlock audio on first user gesture
+    closeModals();
+    var idx = pick(), st = step();
+    var offset = (rand() * 2 - 1) * st * 0.36;      // natural, not always centred
+    var start = S.rotation;
+    var targetMod = ((restFor(idx, offset) % 360) + 360) % 360;
+    var startMod = ((start % 360) + 360) % 360;
+    var delta = CONFIG.fullTurns * 360 + ((targetMod - startMod + 360) % 360);
+    var end = start + delta;
+    S.spinning = true; $("stage").classList.add("spinning"); renderState();
+    if (!S.test) { S.used = { date: todayKey(), idx: idx }; writeUsed(idx); }   // saved before animation: reload can't re-roll
+    var dur = reduced ? 0 : CONFIG.spinDurationMs, t0 = null, lastSeg = segUnderPointer(start);
+    function frame(ts) {
+      if (t0 === null) t0 = ts;
+      var k = dur ? Math.min(1, (ts - t0) / dur) : 1;
+      var rot = start + delta * easeOutQuart(k);
+      setRot(rot);
+      var sg = segUnderPointer(rot);
+      if (sg !== lastSeg) { lastSeg = sg; sndTick(); kickPointer(); }
+      if (k < 1) requestAnimationFrame(frame); else done();
+    }
+    function done() {
+      setRot(((end % 360) + 360) % 360);
+      S.spinning = false; $("stage").classList.remove("spinning");
+      var seg = G().segments[idx];
+      if (isWin(seg)) { showWin(seg); renderState(); }
+      else {
+        var w = $("wheel");
+        if (!reduced) { w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); }
+        sndLose();
+        setTimeout(function () { w.classList.remove("shake"); showLose(); renderState(); }, reduced ? 0 : 520);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- modals ---------- */
+  var lastFocus = null;
+  function openModal(m, focusEl) {
+    lastFocus = document.activeElement; m.hidden = false;
+    setTimeout(function () { try { (focusEl || m.querySelector("button")).focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  function closeModals() {
+    var any = false;
+    ["winModal", "loseModal"].forEach(function (id) { var m = $(id); if (!m.hidden) { m.hidden = true; any = true; } });
+    if (any && lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function showWin(seg) {
+    setText("wTitle", seg.title || seg.label);
+    var box = $("wCodeBox");
+    if (seg.code) { box.hidden = false; setText("wCode", seg.code); } else box.hidden = true;
+    resetCopy();
+    $("wClaim").href = offerUrl(seg);
+    openModal($("winModal"), $("wClaim"));
+    confetti(); sndWin();
+  }
+  function showLose() { openModal($("loseModal"), $("lOk")); }
+  function resetCopy() { var c = $("copyBtn"); c.classList.remove("done"); c.querySelector(".ic-copy").hidden = false; c.querySelector(".ic-ok").hidden = true; setText("copyTxt", T().copy); }
+  function copyCode() {
+    var code = $("wCode").textContent, ok = function () {
+      var c = $("copyBtn"); c.classList.add("done"); c.querySelector(".ic-copy").hidden = true; c.querySelector(".ic-ok").hidden = false;
+      setText("copyTxt", T().copy);
+    };
+    function fallback() {
+      try { var ta = document.createElement("textarea"); ta.value = code; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99); document.execCommand("copy"); document.body.removeChild(ta); } catch (e) {}
+      ok();
+    }
+    try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(ok, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+
+  /* ---------- confetti (canvas) ---------- */
+  var cf = { parts: [], raf: 0 };
+  function sizeCanvas(c) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = window.innerWidth, h = window.innerHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
+  }
+  function confetti() {
+    if (reduced) return;
+    var c = $("confetti"), ctx = sizeCanvas(c), w = window.innerWidth, h = window.innerHeight;
+    var colors = ["#ffcc4d", "#ff2b4a", "#fff3d9", "#ffe08a", "#ff6a7d", "#35e46b"];
+    for (var i = 0; i < 170; i++) {
+      var a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 11;
+      cf.parts.push({ x: w / 2, y: h * 0.45, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, g: 0.28 + Math.random() * 0.12,
+        w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+        c: colors[i % colors.length], life: 0, max: 150 + Math.random() * 70, shape: Math.random() < .25 ? 1 : 0 });
+    }
+    if (cf.raf) return;
+    (function loop() {
+      ctx.clearRect(0, 0, w, h);
+      cf.parts = cf.parts.filter(function (p) { return p.life < p.max && p.y < h + 40; });
+      cf.parts.forEach(function (p) {
+        p.life++; p.vx *= 0.985; p.vy = p.vy * 0.985 + p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p.life / p.max); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        if (p.shape) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 6.283); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.life * .15)), p.w, p.h * Math.abs(Math.cos(p.life * .15)) + 1);
+        ctx.restore();
+      });
+      if (cf.parts.length) cf.raf = requestAnimationFrame(loop); else { cf.raf = 0; ctx.clearRect(0, 0, w, h); }
+    })();
+  }
+
+  /* ---------- dust (canvas) ---------- */
+  function dust() {
+    var c = $("dust"); if (!c || !c.getContext) return;
+    var ctx = sizeCanvas(c), w = window.innerWidth, h = window.innerHeight, parts = [];
+    var n = Math.round(Math.min(60, Math.max(28, w * h / 16000)));
+    for (var i = 0; i < n; i++) parts.push(mk(true));
+    function mk(any) { return { x: Math.random() * w, y: any ? Math.random() * h : h + 10, r: .6 + Math.random() * 1.9, s: .15 + Math.random() * .45, ph: Math.random() * 6.28, dr: (Math.random() - .5) * .25 }; }
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (!reduced) { p.y -= p.s; p.x += p.dr + Math.sin((t || 0) / 1400 + p.ph) * .15; if (p.y < -10) parts[i] = p = mk(false); }
+        var tw = .35 + .65 * Math.abs(Math.sin((t || 0) / 700 + p.ph));
+        ctx.globalAlpha = reduced ? .5 : tw;
+        ctx.fillStyle = "#ffcc4d"; ctx.shadowColor = "rgba(255,204,77,.9)"; ctx.shadowBlur = 6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      }
+      if (!reduced) requestAnimationFrame(draw);
+    }
+    window.addEventListener("resize", function () { ctx = sizeCanvas(c); w = window.innerWidth; h = window.innerHeight; if (reduced) draw(0); });
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- geo switching ---------- */
+  function setGeoUrl(g) {
+    var pg = pathGeo();
+    var suffix = S.test ? "-test" : "";
+    if (pg) {
+      try { history.replaceState(null, "", location.pathname.replace(/\/(lt|lv|es)(\/(?:index\.html?)?)?$/i, "/" + g + "$2") + location.search + (S.test ? "#" + g + "-test" : "")); } catch (e) {}
+      init();
+    } else {
+      location.hash = g + suffix; // hashchange -> init
+    }
+  }
+  function init() {
+    var r = resolve();
+    closeModals();
+    S.geo = r.geo; S.test = r.test; S.spinning = false;
+    S.used = readUsed();
+    renderTexts(); drawRotor();
+    setRot(S.used ? restFor(S.used.idx, 0) : 0);
+    renderState();
+  }
+
+  /* ---------- events ---------- */
+  $("spinBtn").addEventListener("click", spin);
+  $("hubBtn").addEventListener("click", spin);
+  $("soundBtn").addEventListener("click", function () { soundOn = !soundOn; sSet("wof_sound", soundOn ? "1" : "0"); renderSound(); if (soundOn) { audio(); sndTick(); } });
+  Array.prototype.forEach.call(document.querySelectorAll("#geo button"), function (b) {
+    b.addEventListener("click", function () { if (S.spinning) return; var g = b.getAttribute("data-geo"); if (g !== S.geo) setGeoUrl(g); });
+  });
+  window.addEventListener("hashchange", function () { if (!S.spinning) init(); });
+  ["winModal", "loseModal"].forEach(function (id) {
+    var m = $(id);
+    m.addEventListener("click", function (e) { if (e.target === m || (e.target.closest && e.target.closest("[data-close]"))) closeModals(); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.key === "Esc") closeModals(); });
+  $("copyBtn").addEventListener("click", copyCode);
+
+  renderSound();
+  init();
+  dust();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { drawRotor(); } catch (e) {} });
+  drawFrame();
+})();
+</script>
+</body>
+</html>
