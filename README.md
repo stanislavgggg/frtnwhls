@@ -18,5 +18,8 @@ Open `index.html` and find the `CONFIG` block at the top of the `<script>`. For 
 
 Screenshots: `docs/shots/`.
 
-## Railway (current deploy)
-Deployed as a Railway Function on the gg group account (project `wheel-landing`), because the GitHub repo could not be created yet. `railway-function.ts` is `index.html` embedded in a Bun server. After editing `index.html`, regenerate it and redeploy with `update-function-source-code`. Once the GitHub repo exists, the service source can be switched to the repo (`server.js` / `npm start`).
+## Deploy
+Railway (gg group), project `wheel-landing`, service `frtnwhls` deploys from `stanislavgggg/frtnwhls@main` (auto-deploy on push): `npm start` runs `node server.js` on `$PORT`. Domain: https://luckywheel.up.railway.app (`/lt`, `/lv`, `/es`).
+To change offers: edit `CONFIG` in `index.html`, commit, push to `main`.
+
+`railway-function.ts` is the old Railway Function build (index.html embedded) and is not used by the GitHub deploy.
