@@ -17,3 +17,6 @@ Open `index.html` and find the `CONFIG` block at the top of the `<script>`. For 
 `node server.js`, then open http://localhost:3000/lt
 
 Screenshots: `docs/shots/`.
+
+## Railway (current deploy)
+Deployed as a Railway Function on the gg group account (project `wheel-landing`), because the GitHub repo could not be created yet. `railway-function.ts` is `index.html` embedded in a Bun server. After editing `index.html`, regenerate it and redeploy with `update-function-source-code`. Once the GitHub repo exists, the service source can be switched to the repo (`server.js` / `npm start`).
